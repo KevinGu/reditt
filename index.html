@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reditt | Reddit Discussion Discovery Tool</title>
+  <meta
+    name="description"
+    content="A read-only external research tool for discovering recurring questions and pain points from public Reddit discussions."
+  />
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #ff4500;
+      --primary-soft: #fff1eb;
+      --green: #0f766e;
+      --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+      --radius: 18px;
+      --max: 1080px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100% - 32px, var(--max));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 248, 251, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 72px 0 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #ffd8ca;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 700px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .hero-card,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 22px;
+    }
+
+    .hero-card h3,
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mini-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfcfd;
+    }
+
+    .mini-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    section {
+      padding: 22px 0;
+    }
+
+    .section-title {
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+    }
+
+    .section-subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .list li + li {
+      margin-top: 10px;
+    }
+
+    .demo {
+      padding: 26px;
+    }
+
+    .demo-shell {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-top {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfcfd;
+    }
+
+    .demo-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .searchbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .searchbar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    .searchbar button {
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .demo-content {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .panel h4 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .result-item {
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .result-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .kicker {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .result-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .codebox {
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 16px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      padding: 40px 0 60px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-card {
+      padding: 22px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 14px;
+    }
+
+    .strong {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .grid-2,
+      .grid-3,
+      .demo-content {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand">Insight<span>Thread</span></div>
+      <nav class="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">What It Does</a>
+        <a href="#demo">Demo</a>
+        <a href="#devvit">Why Not Devvit</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="about">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge">Read-only external research tool</div>
+          <h1>Discover recurring questions and pain points from public Reddit discussions.</h1>
+          <p>
+            Reditt is an external, off-platform tool that uses Reddit API access to search
+            public Reddit posts and comments, then summarize repeated user concerns, common
+            questions, and discussion themes in a structured format.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#demo">View Mock Demo</a>
+            <a class="btn btn-secondary" href="#privacy">View Data Use</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h3>At a glance</h3>
+          <div class="mini-list">
+            <div class="mini-item">
+              <div class="mini-dot"></div>
+              <div>
+                <div class="strong">Search public Reddit discussions</div>
+                <div class="small muted">Keyword-based discovery across relevant public threads.</div>
+              </div>
+            </div>
+            <div class="mini-item">
+              <div class="mini-dot"></div>
+              <div>
+                <div class="strong">Retrieve public post and comment data</div>
+                <div class="small muted">Read-only access for analysis and summarization.</div>
+              </div>
+            </div>
+            <div class="mini-item">
+              <div class="mini-dot"></div>
+              <div>
+                <div class="strong">Summarize repeated needs and themes</div>
+                <div class="small muted">Highlight recurring questions, pain points, and patterns.</div>
+              </div>
+            </div>
+            <div class="mini-item">
+              <div class="mini-dot"></div>
+              <div>
+                <div class="strong">No in-platform automation</div>
+                <div class="small muted">No posting, commenting, messaging, voting, or moderation actions.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2 class="section-title">What it does</h2>
+        <p class="section-subtitle">
+          The product is designed as a read-only discovery and summarization workflow for public Reddit discussions.
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Core capabilities</h3>
+            <ul class="list">
+              <li>Search public Reddit posts by keyword or topic.</li>
+              <li>Retrieve relevant public posts and public comments from matching threads.</li>
+              <li>Normalize returned data into a structured internal format.</li>
+              <li>Generate concise summaries of recurring questions, pain points, and discussion themes.</li>
+              <li>Link users back to original public Reddit discussions for source context.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>What it does not do</h3>
+            <ul class="list">
+              <li>Does not post or comment on Reddit.</li>
+              <li>Does not message Reddit users.</li>
+              <li>Does not vote or automate engagement.</li>
+              <li>Does not perform moderation actions.</li>
+              <li>Does not access private or non-public Reddit content.</li>
+              <li>Does not operate as a subreddit-installed app.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2 class="section-title">Example workflow</h2>
+        <p class="section-subtitle">
+          A typical use case is summarizing common user concerns around a product category or topic.
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. Search</h3>
+            <p>
+              A user enters a topic such as <strong>“best CRM for startups”</strong> or
+              <strong>“email deliverability tools”</strong>.
+            </p>
+          </div>
+          <div class="card">
+            <h3>2. Retrieve</h3>
+            <p>
+              The tool searches relevant public Reddit discussions and retrieves public post metadata and public comments.
+            </p>
+          </div>
+          <div class="card">
+            <h3>3. Summarize</h3>
+            <p>
+              The tool identifies repeated concerns such as pricing, setup difficulty, missing integrations, usability issues, or support complaints.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="container">
+        <h2 class="section-title">Mock demo</h2>
+        <p class="section-subtitle">
+          This is a static example interface to illustrate intended product behavior. It is not a live API integration.
+        </p>
+
+        <div class="demo-shell">
+          <div class="demo-top">
+            <div class="demo-label">Demo / mock interface only</div>
+            <div class="searchbar">
+              <input type="text" value="best CRM for startups" aria-label="Search topic" />
+              <button type="button">Analyze Topic</button>
+            </div>
+            <div class="note">
+              Example keywords: “best CRM for startups”, “email deliverability tools”, “AI note taker”
+            </div>
+          </div>
+
+          <div class="demo-content">
+            <div class="panel">
+              <h4>Sample matched discussions</h4>
+
+              <div class="result-item">
+                <div class="kicker">Public Reddit thread</div>
+                <div class="result-title">What CRM are early-stage startups actually happy with?</div>
+                <div class="muted small">Signals found: pricing concerns, onboarding speed, integration gaps</div>
+              </div>
+
+              <div class="result-item">
+                <div class="kicker">Public Reddit thread</div>
+                <div class="result-title">HubSpot vs Pipedrive vs Close for a small sales team</div>
+                <div class="muted small">Signals found: support quality, learning curve, customization limits</div>
+              </div>
+
+              <div class="result-item">
+                <div class="kicker">Public Reddit thread</div>
+                <div class="result-title">CRM recommendations for founders who do not want heavy setup</div>
+                <div class="muted small">Signals found: setup friction, UI simplicity, automation needs</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h4>Structured summary output</h4>
+
+              <div class="kicker">Recurring pain points</div>
+              <div class="pill-wrap" style="margin-bottom: 16px;">
+                <div class="pill">High pricing</div>
+                <div class="pill">Complex setup</div>
+                <div class="pill">Weak integrations</div>
+                <div class="pill">Poor support</div>
+                <div class="pill">Steep learning curve</div>
+              </div>
+
+              <div class="kicker">Common questions</div>
+              <ul class="list" style="margin-bottom: 16px;">
+                <li>Which CRM is easiest to set up for a small team?</li>
+                <li>Which option offers the best integrations without enterprise pricing?</li>
+                <li>Which tools work well for founder-led sales workflows?</li>
+              </ul>
+
+              <div class="kicker">Summary</div>
+              <p class="muted">
+                Public Reddit discussions frequently compare CRM tools on affordability,
+                onboarding difficulty, integration quality, and customer support. Users often
+                prioritize ease of setup and low-friction workflows over advanced enterprise features.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="devvit">
+      <div class="container">
+        <h2 class="section-title">Why this is not a Devvit app</h2>
+        <p class="section-subtitle">
+          This use case is an external, off-platform, read-only application rather than a Reddit-native experience.
+        </p>
+
+        <div class="card">
+          <p>
+            Reditt does not run natively on Reddit, is not installed on subreddits, and is
+            not intended for moderator workflows, subreddit interaction, or in-platform community tools.
+            Its primary purpose is to search public Reddit discussions, retrieve public post/comment
+            data, and generate structured summaries outside of Reddit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="container">
+        <h2 class="section-title">Privacy and data use</h2>
+        <p class="section-subtitle">
+          The project is intended to use approved API access for read-only handling of public Reddit content.
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Data use principles</h3>
+            <ul class="list">
+              <li>Only public Reddit content is intended to be accessed.</li>
+              <li>The tool is read-only and designed for search, retrieval, and summarization.</li>
+              <li>No private user messages or non-public account data are accessed.</li>
+              <li>No direct interaction with Reddit users is performed by the app.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Compliance posture</h3>
+            <ul class="list">
+              <li>No posting, commenting, voting, or messaging behavior.</li>
+              <li>No impersonation or user automation.</li>
+              <li>No subreddit moderation actions.</li>
+              <li>This page is a product overview and mock demo, not a live production dashboard.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="source">
+      <div class="container">
+        <h2 class="section-title">Example structured output</h2>
+        <p class="section-subtitle">
+          Below is a sample of the type of normalized response format the product may generate internally.
+        </p>
+
+        <div class="codebox">
+<pre>{
+  "topic": "best CRM for startups",
+  "threads_analyzed": 12,
+  "recurring_pain_points": [
+    "high pricing",
+    "complex setup",
+    "weak integrations",
+    "poor support"
+  ],
+  "common_questions": [
+    "Which CRM is easiest to set up?",
+    "Which CRM has the best integrations for a small team?",
+    "Which option is best for founder-led sales?"
+  ],
+  "summary": "Public Reddit discussions frequently compare CRM tools on pricing, onboarding difficulty, integration quality, and support responsiveness."
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-card hero-card">
+        <h3>Contact</h3>
+        <p class="muted">
+          For questions about this project, please contact:
+          <strong>guyan.data@gmail.com</strong>
+        </p>
+        <p class="muted small" style="margin-top: 12px;">
+          Replace product name, email address, and example topics before publishing.
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
